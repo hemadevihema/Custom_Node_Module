@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #121212;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .sidebar-item:hover {
+            background-color: #282828;
+        }
+        
+        .playlist-container:hover {
+            background-color: #282828;
+        }
+        
+        .play-button {
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .playlist-container:hover .play-button {
+            opacity: 1;
+        }
+        
+        .playing-indicator {
+            height: 4px;
+            background-color: #1ed760;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        .progress-bar {
+            background: linear-gradient(to right, #1ed760 0%, #1ed760 30%, #535353 30%, #535353 100%);
+        }
+        
+        .volume-bar {
+            background: linear-gradient(to right, #1ed760 0%, #1ed760 60%, #535353 60%, #535353 100%);
+        }
+        
+        .artist-scroll {
+            animation: scrollText 15s linear infinite;
+        }
+        
+        @keyframes scrollText {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body class="flex flex-col">
+    <!-- Main Container -->
+    <div class="flex h-full overflow-hidden">
+        <!-- Sidebar -->
+        <div class="w-64 bg-black p-6 flex flex-col">
+            <div class="mb-8">
+                <svg height="40" viewBox="0 0 131 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#1ED760" d="M65.515 39.126C81.925 39.126 95.297 25.754 95.297 9.344S81.925-20.438 65.515-20.438 35.733-6.596 35.733 9.814 49.105 39.126 65.515 39.126zm-9.084-24.741l-.235.72c-.595 1.784-1.048 3.133-1.276 4.302-.25 1.318-.211 2.393.117 3.495 1.121 3.818 5.38 5.033 8.166 2.888.872-.92 1.404-1.99 1.584-3.19a6.966 6.966 0 0 0-.078-3.029l30.904.015c4.237-.029 7.16-3.786 6.239-7.904a6.816 6.816 0 0 0-6.613-5.344h-10.5L56.966 9.3l-.131.6c-.66 2.976-1.248 5.627-1.666 7.995-.278 1.933-.42 3.18-.21 4.403.287 1.7 1.054 3.123 2.248 4.201a6.507 6.507 0 0 0 4.49 1.634c1.743-.126 3.304-.757 4.494-1.83l-.605.737a4.87 4.87 0 0 1-3.188 1.495c-1.93.142-3.631-.747-4.322-2.573-.193-.511-.297-1.046-.311-1.592a9.39 9.39 0 0 1 .211-1.852c.389-2.034.942-4.05 1.642-6.323z"></path>
+                </svg>
+            </div>
+            
+            <nav class="flex-grow">
+                <ul class="space-y-2">
+                    <li class="sidebar-item rounded-md pl-3 py-2 bg-[#282828]">
+                        <a href="#" class="flex items-center">
+                            <svg class="w-6 h-6 mr-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M13.5 1.515a3 3 0 0 0-3 0L3 5.845a2 2 0 0 0-1 1.732V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6h4v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7.577a2 2 0 0 0-1-1.732l-7.5-4.33z"></path>
+                            </svg>
+                            <span class="font-bold">Home</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item rounded-md pl-3 py-2">
+                        <a href="#" class="flex items-center">
+                            <svg class="w-6 h-6 mr-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm-9 8a9 9 0 1 1 18 0 9 9 0 0 1-18 0z"></path>
+                                <path d="M10.5 7.5a1 1 0 0 0-1 1V11a1 1 0 0 0 1 1h4a1 1 0 0 0 0-2h-3V8.5a1 1 0 0 0-1-1z"></path>
+                            </svg>
+                            <span>Search</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item rounded-md pl-3 py-2">
+                        <a href="#" class="flex items-center">
+                            <svg class="w-6 h-6 mr-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 3a9 9 0 0 0-9 9v7.5a3.5 3.5 0 0 0 3.5 3.5h3a3.5 3.5 0 0 0 3.5-3.5v-3a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 7 16.5V12a5 5 0 0 1 5-5h1a1 1 0 0 0 0-2h-1z"></path>
+                            </svg>
+                            <span>Your Library</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="mt-8">
+                    <div class="bg-[#282828] p-4 rounded-md">
+                        <h3 class="font-bold text-lg mb-2">Create your first playlist</h3>
+                        <p class="text-sm text-gray-400 mb-4">It's easy, we'll help you</p>
+                        <button class="bg-white text-black font-bold rounded-full px-4 py-1 text-sm hover:scale-105 transition">Create playlist</button>
+                    </div>
+                    
+                    <div class="bg-[#282828] p-4 rounded-md mt-4">
+                        <h3 class="font-bold text-lg mb-2">Let's find some podcasts to follow</h3>
+                        <p class="text-sm text-gray-400 mb-4">We'll keep you updated on new episodes</p>
+                        <button class="bg-white text-black font-bold rounded-full px-4 py-1 text-sm hover:scale-105 transition">Browse podcasts</button>
+                    </div>
+                </div>
+            </nav>
+            
+            <div class="mt-auto">
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 bg-green-500 flex items-center justify-center rounded-full mr-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm-1-5.5h2v2h-2v-2zm0-9h2v7h-2v-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-xs">
+                        <span class="font-bold">Premium</span><br>
+                        <span class="text-gray-400">Get 3 months free</span>
+                    </div>
+                </div>
+                <button class="flex items-center hover:text-white transition">
+                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.5 12a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"></path>
+                        <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 1a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm0 4a4 4 0 0 0-4 4h1a3 3 0 0 1 6 0h1a4 4 0 0 0-4-4z"></path>
+                    </svg>
+                    <span class="text-xs">Install App</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 bg-gradient-to-b from-[#3D0A00] to-[#121212] overflow-y-auto p-6">
+            <!-- Header -->
+            <header class="flex justify-between items-center mb-6">
+                <div class="flex space-x-4">
+                    <button class="bg-black bg-opacity-40 rounded-full w-8 h-8 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M15.957 2.793a1 1 0 0 1 1.414 0l4.086 4.086a1 1 0 0 1 0 1.414l-4.086 4.086a1 1 0 0 1-1.414-1.414L18.586 8l-3.629-3.629a1 1 0 0 1 0-1.414z"></path>
+                            <path d="M8.043 21.207a1 1 0 0 1-1.414 0l-4.086-4.086a1 1 0 0 1 0-1.414l4.086-4.086a1 1 0 0 1 1.414 1.414L5.414 16l3.629 3.629a1 1 0 0 1 0 1.414z"></path>
+                        </svg>
+                    </button>
+                    <button class="bg-black bg-opacity-40 rounded-full w-8 h-8 flex items-center justify-center">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3a9 9 0 0 0-9 9v7.5a3.5 3.5 0 0 0 3.5 3.5h3a3.5 3.5 0 0 0 3.5-3.5v-3a1.5 1.5 0 0 0-1.5-1.5h-3A1.5 1.5 0 0 0 7 16.5V12a5 5 0 0 1 5-5h1a1 1 0 0 0 0-2h-1z"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="flex items-center">
+                    <button class="bg-white text-black rounded-full px-8 py-2 font-bold hover:scale-105 transition">Upgrade</button>
+                    <div class="ml-4 relative group">
+                        <button class="bg-black rounded-full w-8 h-8 flex items-center justify-center group-hover:bg-[#282828]">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 1a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"></path>
+                                <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"></path>
+                                <path d="M12 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0 1a0 0 0 0 0 0h0z"></path>
+                            </svg>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-[#282828] rounded-md shadow-lg py-1 z-20 invisible group-hover:visible">
+                            <a href="#" class="block px-4 py-2 text-sm hover:bg-[#3e3e3e]">Account</a>
+                            <a href="#" class="block px-4 py-2 text-sm hover:bg-[#3e3e3e]">Profile</a>
+                            <a href="#" class="block px-4 py-2 text-sm hover:bg-[#3e3e3e]">Settings</a>
+                            <div class="border-t border-gray-700 my-1"></div>
+                            <a href="#" class="block px-4 py-2 text-sm hover:bg-[#3e3e3e]">Log out</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Recently Played -->
+            <section class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">Good afternoon</h2>
+                    <button class="text-sm text-gray-400 hover:text-white transition">Show all</button>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/32dc773d-cee8-451a-8b24-044d918b950d.png" alt="Album cover featuring a futuristic cityscape with neon lights" />
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Daily Mix 1</h3>
+                                <p class="text-sm text-gray-400">By Spotify</p>
+                            </div>
+                        </div>
+                        <div class="play-button absolute right-4 bottom-4 bg-green-500 rounded-full w-10 h-10 flex items-center justify-center hover:scale-105 shadow-lg">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </div>
+                        <div class="playing-indicator w-16"></div>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b0769f66-568f-48f0-993c-2d78ceebbdc2.png" alt="Abstract colorful paint splatter on black background" />
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Release Radar</h3>
+                                <p class="text-sm text-gray-400">New releases from artists you follow</p>
+                            </div>
+                        </div>
+                        <div class="play-button absolute right-4 bottom-4 bg-green-500 rounded-full w-10 h-10 flex items-center justify-center hover:scale-105 shadow-lg">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3daef98f-a605-4606-9d8e-72944c259263.png" alt="Rock band performing live on stage with dramatic lighting" />
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Rock Classics</h3>
+                                <p class="text-sm text-gray-400">The greatest rock songs of all time</p>
+                            </div>
+                        </div>
+                        <div class="play-button absolute right-4 bottom-4 bg-green-500 rounded-full w-10 h-10 flex items-center justify-center hover:scale-105 shadow-lg">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/47dc07b9-ff32-43ee-8a28-82132dc290d4.png" alt="Minimalist electronic music cover with geometric shapes" />
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Chill Vibes</h3>
+                                <p class="text-sm text-gray-400">Relaxing beats for your day</p>
+                            </div>
+                        </div>
+                        <div class="play-button absolute right-4 bottom-4 bg-green-500 rounded-full w-10 h-10 flex items-center justify-center hover:scale-105 shadow-lg">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/68053618-3044-4c75-8639-e4a89fff00b7.png" alt="Jazz club scene with dim lighting and a saxophone player" />
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Jazz Essentials</h3>
+                                <p class="text-sm text-gray-400">Timeless jazz masterpieces</p>
+                            </div>
+                        </div>
+                        <div class="play-button absolute right-4 bottom-4 bg-green-500 rounded-full w-10 h-10 flex items-center justify-center hover:scale-105 shadow-lg">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="flex items-center">
+                            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e9e8a723-1418-4bd4-8afc-9b3b8758b0d5.png" alt="Hip hop artist with graffiti background in urban setting" />
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Rap Caviar</h3>
+                                <p class="text-sm text-gray-400">The hottest tracks in hip hop</p>
+                            </div>
+                        </div>
+                        <div class="play-button absolute right-4 bottom-4 bg-green-500 rounded-full w-10 h-10 flex items-center justify-center hover:scale-105 shadow-lg">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Made For You -->
+            <section class="mb-8">
+                <h2 class="text-2xl font-bold mb-4">Made For You</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b6c8aabc-1134-48fe-8acb-8827dd4f8d69.png" alt="Personalized playlist cover with user's name in neon lights" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">Discover Weekly</h3>
+                        <p class="text-sm text-gray-400">Your weekly mixtape of fresh music</p>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fc019e75-3736-4297-9bb5-46366cda1b45.png" alt="Abstract sound waves visualization with vibrant colors" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">Daily Mix 2</h3>
+                        <p class="text-sm text-gray-400">Made for you based on your listening</p>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/90158516-7671-431c-a5c2-b3b1538ac8a6.png" alt="Retro vinyl record spinning with warm lighting" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">Time Capsule</h3>
+                        <p class="text-sm text-gray-400">Songs you loved in the past</p>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8f39bf0e-d4cc-47a5-b31c-88efa718b4d8.png" alt="Night sky with constellations forming musical notes" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">On Repeat</h3>
+                        <p class="text-sm text-gray-400">Songs you can't stop playing</p>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c8bbe851-ee7f-4256-902d-77e80c327764.png" alt="Hourglass with colorful sand representing changing moods" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">Mood Booster</h3>
+                        <p class="text-sm text-gray-400">Get energized with these tracks</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Your Shows -->
+            <section class="mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold">Your shows</h2>
+                    <button class="text-sm text-gray-400 hover:text-white transition">See all</button>
+                </div>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4b10455d-8350-41b8-9e70-2b0aaeea40c7.png" alt="Podcast microphone with colorful sound waves" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">The Daily</h3>
+                        <p class="text-sm text-gray-400">The New York Times</p>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ba5493d9-10ee-4ce5-95e5-dfcdb5822cff.png" alt="Science lab with bubbling beakers and formulas" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">Science VS</h3>
+                        <p class="text-sm text-gray-400">Gimlet</p>
+                    </div>
+                    
+                    <div class="playlist-container bg-[#181818] rounded-md p-4 transition-all duration-300 hover:bg-[#282828] relative cursor-pointer">
+                        <div class="relative mb-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ad96fb2d-b0a9-40c2-ae8c-257e0468086d.png" alt="Detective looking at clues with magnifying glass" class="rounded-md w-full aspect-square object-cover" />
+                            <div class="play-button absolute bottom-4 right-4 bg-green-500 rounded-full w-12 h-12 flex items-center justify-center opacity-0 hover:scale-105">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h3 class="font-bold">Serial</h3>
+                        <p class="text-sm text-gray-400">Serial Productions</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <!-- Player Bar -->
+    <div class="h-20 bg-[#181818] border-t border-[#282828] flex items-center px-4">
+        <div class="flex items-center w-1/4">
+            <div class="w-16 h-16 overflow-hidden rounded-md mr-4">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b994f82b-7323-4957-93ac-cec4383e8b54.png" alt="Current album cover showing electronic music visualization" />
+            </div>
+            <div class="w-32 overflow-hidden">
+                <h4 class="font-bold truncate">Current Song</h4>
+                <p class="text-xs text-gray-400 truncate artist-scroll">Artist Name ft. Featured Artist</p>
+            </div>
+            <button class="ml-4">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-1a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+                    <path d="M12 7a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0V8a1 1 0 0 1 1-1z"></path>
+                    <path d="M17 12a1 1 0 0 1-1 1H8a1 1 0 0 1 0-2h8a1 1 0 0 1 1 1z"></path>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="flex-1 flex flex-col items-center">
+            <div class="flex items-center mb-2 space-x-6">
+                <button class="hover:text-green-500 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 6l-2 12h2l2-12zm3 0l-2 12h2l2-12zm3 0l-2 12h2l2-12zm3 0l-2 12h2l2-12z"></path>
+                    </svg>
+                </button>
+                <button class="hover:text-green-500 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M7 12l8-6v12z"></path>
+                    </svg>
+                </button>
+                <button id="playPauseButton" class="bg-white rounded-full w-8 h-8 flex items-center justify-center hover:scale-105">
+                    <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"></path>
+                    </svg>
+                </button>
+                <button class="hover:text-green-500 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M7 12l8 6V6z"></path>
+                    </svg>
+                </button>
+                <button class="hover:text-green-500 transition">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"></path>
+                        <path d="M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"></path>
+                        <path d="M12 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0 1a0 0 0 0 0 0h0z"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="w-full flex items-center">
+                <span class="text-xs text-gray-400 mr-2">1:42</span>
+                <div class="flex-1 h-1 bg-[#535353] rounded-full overflow-hidden">
+                    <div class="progress-bar h-full"></div>
+                </div>
+                <span class="text-xs text-gray-400 ml-2">4:30</span>
+            </div>
+        </div>
+        
+        <div class="w-1/4 flex justify-end items-center">
+            <div class="flex items-center mr-4">
+                <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0z"></path>
+                </svg>
+                <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"></path>
+                </svg>
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M5 2h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm0 8h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zm0 8h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"></path>
+                </svg>
+            </div>
+            
+            <div class="flex items-center w-32">
+                <svg class="w-4 h-4 mr-3" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M7 7h10v2H7z"></path>
+                    <path d="M7 11h10v2H7z"></path>
+                    <path d="M7 15h10v2H7z"></path>
+                </svg>
+                <div class="h-1 bg-[#535353] rounded-full w-full overflow-hidden">
+                    <div class="volume-bar h-full"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Play/Pause functionality
+        const playPauseButton = document.getElementById('playPauseButton');
+        const playIcon = document.getElementById('playIcon');
+        let isPlaying = false;
+        
+        playPauseButton.addEventListener('click', function() {
+            isPlaying = !isPlaying;
+            
+            if (isPlaying) {
+                playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"></path>';
+            } else {
+                playIcon.innerHTML = '<path d="M8 5v14l11-7z"></path>';
+            }
+        });
+        
+        // Simulate artist name scrolling when too long
+        const artistName = document.querySelector('.artist-scroll');
+        artistName.style.animationPlayState = 'running';
+        
+        // Make playlist cards interactive
+        const playlistItems = document.querySelectorAll('.playlist-container');
+        playlistItems.forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.querySelector('.play-button').style.opacity = '1';
+            });
+            
+            item.addEventListener('mouseleave', function() {
+                this.querySelector('.play-button').style.opacity = '0';
+            });
+            
+            item.addEventListener('click', function() {
+                // Remove playing indicator from all items
+                playlistItems.forEach(el => {
+                    el.querySelector('.playing-indicator')?.classList.remove('bg-[#1ed760]');
+                    el.querySelector('.playing-indicator')?.classList.add('bg-transparent');
+                });
+                
+                // Add playing indicator to clicked item
+                const indicator = this.querySelector('.playing-indicator');
+                if (indicator) {
+                    indicator.classList.remove('bg-transparent');
+                    indicator.classList.add('bg-[#1ed760]');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
